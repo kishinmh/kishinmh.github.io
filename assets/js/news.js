@@ -2,6 +2,29 @@
 // Content accepts plain strings and { text, href } links. No HTML is needed.
 window.PATEL_NEWS = [
   {
+    "date": "2026-11-17",
+    "label": "Nov 2026",
+    "content": [
+      {
+        "text": "SIAM MDS 2026",
+        "href": "https://www.siam.org/media/nrqdr1cn/mds26_abstracts.pdf"
+      },
+      ": Gave a talk on private federated diffusion and presented a poster on Local SGD under data heterogeneity."
+    ]
+  },
+  {
+    "date": "2026-11-02",
+    "label": "Nov 2, 2026",
+    "content": [
+      "New preprint: ",
+      {
+        "text": "Should We Combine Our Data?",
+        "href": "https://arxiv.org/abs/2611.03599"
+      },
+      " We study how two parties can privately check whether a single classifier fits both of their datasets."
+    ]
+  },
+  {
     "date": "2026-10-15",
     "label": "Oct 15, 2026",
     "content": [
@@ -48,7 +71,7 @@ window.PATEL_NEWS = [
         "text": "What’s in a Smoothness Constant?",
         "href": "https://arxiv.org/abs/2607.14731"
       },
-      " on Local SGD, and our work on score-based data valuation."
+      " on Local SGD, and Limits and Potential of Score-Based Data Valuation."
     ]
   },
   {

@@ -109,11 +109,20 @@ const publications = {
     authors:'Lingxiao Wang, Xingyu Zhou, Kumar Kshitij Patel, Lawrence Tang, Aadirupa Saha',
     href:'https://openreview.net/forum?id=t7mv0y8OPE'
   },
+  combineData: {
+    venue:'Preprint · 2026',
+    title:'Should We Combine Our Data? Algorithms and Limits for Privately Assessing Data Sharing',
+    authors:'Mahdi Haghifam, Kumar Kshitij Patel, Avrim Blum, Giulia Fanti, Juba Ziani',
+    summary:'Algorithms and limits for privately testing whether a single classifier can fit two parties’ datasets.',
+    href:'https://arxiv.org/abs/2611.03599'
+  },
   valuation: {
-    venue:'DATA-FM Workshop at ICLR · 2026; extended manuscript under review',
-    title:'When Do Score-Based Data Valuation Methods Work, and Why?',
+    venue:'Conference on Neural Information Processing Systems (NeurIPS) · 2026',
+    title:'Limits and Potential of Score-Based Data Valuation: Redundancy, Complementarity, and Non-Monotonicity',
     authors:'Kumar Kshitij Patel, Sai Praneeth Karimireddy, Raul Castro Fernandez, Manolis Zampetakis',
-    href:'https://openreview.net/forum?id=izu3azyS1O'
+    summary:'When scores such as Shapley value and leave-one-out can guide data selection, and how redundancy and complementarity can make them fail.',
+    href:'https://spkreddy.org/publications/',
+    alternate:{label:'Earlier workshop version',href:'https://openreview.net/forum?id=izu3azyS1O'}
   },
   defections: {
     venue:'Preprint · 2023; presented at the FL@FM Workshop at IJCAI · 2024',
@@ -128,7 +137,7 @@ const publications = {
     href:'https://openreview.net/forum?id=OZVEmC0ZqO'
   }
 };
-const selectedPaperIds = ['diffusion','jamia','consensus','limits','fairness','bandit'];
+const selectedPaperIds = ['diffusion','jamia','combineData','valuation','consensus','limits','fairness','bandit'];
 
 const teachingEntries = [
   {date:'2026 · Yale',title:'Differential privacy and private diffusion',text:'Guest lecture for the Big Data Summer Immersion at Yale (BDSY) program.',href:'https://kkpatel.ttic.edu/BDSY26.pdf',linkLabel:'Lecture slides'},
