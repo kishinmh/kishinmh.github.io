@@ -121,7 +121,7 @@ const publications = {
     title:'Limits and Potential of Score-Based Data Valuation: Redundancy, Complementarity, and Non-Monotonicity',
     authors:'Kumar Kshitij Patel, Sai Praneeth Karimireddy, Raul Castro Fernandez, Manolis Zampetakis',
     summary:'When scores such as Shapley value and leave-one-out can guide data selection, and how redundancy and complementarity can make them fail.',
-    href:'https://spkreddy.org/publications/',
+    href:'https://openreview.net/pdf?id=r5I5zWXtOq',
     alternate:{label:'Earlier workshop version',href:'https://openreview.net/forum?id=izu3azyS1O'}
   },
   defections: {
