@@ -2,6 +2,23 @@
 // Content accepts plain strings and { text, href } links. No HTML is needed.
 window.PATEL_NEWS = [
   {
+    "date": "2026-12",
+    "label": "Dec 2026",
+    "content": [
+      "I will be at NeurIPS in Atlanta to present ",
+      {
+        "text": "our paper on data valuation",
+        "href": "https://openreview.net/pdf?id=r5I5zWXtOq"
+      },
+      ". If you would like to meet there, ",
+      {
+        "text": "drop me a message",
+        "href": "mailto:kumarkshitij.patel@yale.edu"
+      },
+      "."
+    ]
+  },
+  {
     "date": "2026-11-17",
     "label": "Nov 2026",
     "content": [

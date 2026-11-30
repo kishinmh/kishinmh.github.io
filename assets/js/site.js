@@ -1,159 +1,23 @@
-(function () {
-  const root = document.getElementById('patel-website-preview');
-  const topics=[
-    {short:'Optimization',title:'Efficient optimization at scale',text:"How can we train machine learning models more efficiently as datasets, models, and computing systems grow? I study optimization algorithms that make better use of computation, communication, and the information available during training. One strand of this work develops and analyzes local update methods for distributed and federated learning. More broadly, I explore how curvature, higher-order information, and model architecture can guide algorithm design, including optimizers for large language models."},
-    {short:'Heterogeneity',title:'Learning across heterogeneous populations',text:"Data from different hospitals, devices, or communities often reflect different populations and goals. I study how learning methods should adapt to these differences: which objective to optimize, what information to share, and when to learn a shared model or personalize it. My work includes balancing overall performance with group fairness, optimizing worst-group performance, correcting selection bias across clinical sites, and learning personalized models with shared structure. The aim is to make collaboration useful without assuming that all participants have similar data or need the same model."},
-    {short:'Privacy',title:'Private learning and generation',text:'How can sensitive data support useful learning without exposing individual records? I study how the structure of a learning problem can improve the trade-off between privacy and utility. My work includes personalized diffusion models that combine shared and local denoisers with formal privacy guarantees, private regression methods whose accuracy adapts to the geometry of the data, and private optimization across distributed clients. Ongoing projects examine gradient clipping, the privacy of medical generative models, and how to evaluate the value of data without revealing the records themselves.'},
-    {short:'Data & incentives',title:'The economics of collaboration',text:'What makes data worth acquiring, and what makes collaboration worth sustaining? I study the foundations of data valuation, including when individual scores help us select useful datasets and when redundancy or complementary information makes those scores misleading. I also examine how to assess the value of sensitive data while protecting it. On the participation side, my work asks why clients might leave a collaboration or misreport information, how these decisions affect accuracy and fairness, and when personalization and algorithm design can encourage honest, sustained participation.'}
-  ];
-  const news = window.PATEL_NEWS || [];
-// Public paper metadata checked against the supplied CV and publisher records.
-const publications = {
-  diffusion: {
-    venue:'IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) · 2026',
-    title:'Personalized Federated Training of Diffusion Models with Privacy Guarantees',
-    authors:'Kumar Kshitij Patel*, Bingqing Jiang*, A F M Mahfuzul Kabir*, Weitong Zhang, Difan Zou, Lingxiao Wang',
-    summary:'Combining shared and local models to generate personalized images while protecting training records.',
-    href:'https://openaccess.thecvf.com/content/CVPR2026/html/Patel_Personalized_Federated_Training_of_Diffusion_Models_with_Privacy_Guarantees_CVPR_2026_paper.html',
-    alternate:{label:'Earlier preprint',href:'https://arxiv.org/abs/2504.00952'}
-  },
-  jamia: {
-    venue:'Journal of the American Medical Informatics Association (JAMIA) · 2026',
-    title:'Privacy-Enhancing Sequential Learning under Heterogeneous Selection Bias in Multi-Site Electronic Health Records Data',
-    authors:'Ritoban Kundu, Maxwell Salvatore, Kumar Kshitij Patel, Lucila Ohno-Machado, Hyunghoon Cho, Xu Shi, Bhramar Mukherjee',
-    summary:'Learning across health-record sites while correcting selection bias and sharing summary statistics rather than individual patient records.',
-    href:'https://doi.org/10.1093/jamia/ocag083',
-    alternate:{label:'Earlier preprint',href:'https://pubmed.ncbi.nlm.nih.gov/41040699/'}
-  },
-  consensus: {
-    venue:'Conference on Neural Information Processing Systems (NeurIPS) · 2025',
-    title:'Revisiting Consensus Error: A Fine-Grained Analysis of Local SGD under Second-Order Data Heterogeneity',
-    authors:'Kumar Kshitij Patel, Ali Zindari, Sebastian U. Stich, Lingxiao Wang',
-    summary:'How second-order differences between data sources affect the convergence of Local SGD.',
-    href:'https://proceedings.neurips.cc/paper_files/paper/2025/hash/54cee855c7eb9429b4b3668d06bf670f-Abstract-Conference.html'
-  },
-  limits: {
-    venue:'Conference on Learning Theory (COLT) · 2024',
-    title:'The Limits and Potentials of Local SGD for Distributed Heterogeneous Learning with Intermittent Communication',
-    authors:'Kumar Kshitij Patel, Margalit Glasgow, Ali Zindari, Lingxiao Wang, Sebastian U. Stich, Ziheng Cheng, Nirmit Joshi, Nathan Srebro',
-    summary:'The limits of standard heterogeneity assumptions, and conditions under which local updates improve distributed learning.',
-    award:'Earlier version: Best Student Paper Honorable Mention · ICML Federated Learning Workshop 2023',
-    href:'https://proceedings.mlr.press/v247/patel24a.html'
-  },
-  fairness: {
-    venue:'International Joint Conference on Artificial Intelligence (IJCAI) · 2024',
-    title:'Online Combinatorial Optimization with Group Fairness Constraints',
-    authors:'Negin Golrezaei*, Rad Niazadeh*, Kumar Kshitij Patel*, Fransisca Susan*',
-    summary:'A framework for navigating the trade-off between overall utility and group fairness.',
-    award:'Distinguished Paper Award',
-    href:'https://www.ijcai.org/proceedings/2024/44'
-  },
-  bandit: {
-    venue:'International Conference on Machine Learning (ICML) · 2023',
-    title:'Federated Online and Bandit Convex Optimization',
-    authors:'Kumar Kshitij Patel, Lingxiao Wang, Aadirupa Saha, Nathan Srebro',
-    summary:'When collaboration helps online learning with limited communication and gradient or bandit feedback.',
-    href:'https://proceedings.mlr.press/v202/patel23a.html'
-  },
-  minibatch: {
-    venue:'Conference on Neural Information Processing Systems (NeurIPS) · 2020',
-    title:'Minibatch vs Local SGD for Heterogeneous Distributed Learning',
-    authors:'Blake Woodworth, Kumar Kshitij Patel, Nathan Srebro',
-    href:'https://arxiv.org/abs/2006.04735'
-  },
-  smoothness: {
-    venue:'Conference on Neural Information Processing Systems (NeurIPS) · 2026',
-    title:'What’s in a Smoothness Constant? Tighter Rates for Local SGD with Bounded Second-Order Heterogeneity',
-    authors:'Kumar Kshitij Patel*, Rustem Islamov*, Sebastian U. Stich, Aurelien Lucchi, Eduard Gorbunov, Lingxiao Wang',
-    href:'https://arxiv.org/abs/2607.14731'
-  },
-  nonconvex: {
-    venue:'Conference on Neural Information Processing Systems (NeurIPS) · 2022',
-    title:'Towards Optimal Communication Complexity in Distributed Non-Convex Optimization',
-    authors:'Kumar Kshitij Patel, Lingxiao Wang, Blake Woodworth, Brian Bullins, Nathan Srebro',
-    href:'https://kkpatel.ttic.edu/CELSGD.pdf'
-  },
-  newton: {
-    venue:'Conference on Neural Information Processing Systems (NeurIPS) · 2021',
-    title:'A Stochastic Newton Algorithm for Distributed Convex Optimization',
-    authors:'Brian Bullins, Kumar Kshitij Patel, Ohad Shamir, Nathan Srebro, Blake Woodworth',
-    href:'https://arxiv.org/abs/2110.02954'
-  },
-  spectral: {
-    venue:'Preprint · 2024',
-    title:'Approaching Deep Learning through the Spectral Dynamics of Weights',
-    authors:'David Yunis, Kumar Kshitij Patel, Samuel Wheeler, Pedro Savarese, Gal Vardi, Karen Livescu, Michael Maire, Matthew R. Walter',
-    href:'https://arxiv.org/abs/2408.11804'
-  },
-  robust: {
-    venue:'International Conference on Learning Representations (ICLR) · 2026',
-    title:'Distributionally Robust Linear Regression with Block Lewis Weights',
-    authors:'Naren Sarayu Manoj, Kumar Kshitij Patel',
-    href:'https://proceedings.iclr.cc/paper_files/paper/2026/hash/0a476350c56c221dc97fc024f4796e87-Abstract-Conference.html'
-  },
-  personalization: {
-    venue:'Preprint · 2023',
-    title:'Personalization Mitigates the Perils of Local SGD for Heterogeneous Distributed Learning',
-    authors:'Kumar Kshitij Patel, Nidham Gazagnadou, Lingxiao Wang, Lingjuan Lyu',
-    href:'https://openreview.net/forum?id=LPFxzTSZtR'
-  },
-  regression: {
-    venue:'Preprint · 2024',
-    title:'Private Overparameterized Linear Regression Without Suffering in High Dimensions',
-    authors:'Lingxiao Wang, Difan Zou, Kumar Kshitij Patel, Jingfeng Wu, Nathan Srebro',
-    href:'https://openreview.net/forum?id=DxM73sxtna'
-  },
-  shuffled: {
-    venue:'Privacy Regulation and Protection in Machine Learning Workshop at ICLR · 2024',
-    title:'Efficient Private Federated Non-Convex Optimization with Shuffled Model',
-    authors:'Lingxiao Wang, Xingyu Zhou, Kumar Kshitij Patel, Lawrence Tang, Aadirupa Saha',
-    href:'https://openreview.net/forum?id=t7mv0y8OPE'
-  },
-  combineData: {
-    venue:'Preprint · 2026',
-    title:'Should We Combine Our Data? Algorithms and Limits for Privately Assessing Data Sharing',
-    authors:'Mahdi Haghifam, Kumar Kshitij Patel, Avrim Blum, Giulia Fanti, Juba Ziani',
-    summary:'Algorithms and limits for privately testing whether a single classifier can fit two parties’ datasets.',
-    href:'https://arxiv.org/abs/2611.03599'
-  },
-  valuation: {
-    venue:'Conference on Neural Information Processing Systems (NeurIPS) · 2026',
-    title:'Limits and Potential of Score-Based Data Valuation: Redundancy, Complementarity, and Non-Monotonicity',
-    authors:'Kumar Kshitij Patel, Sai Praneeth Karimireddy, Raul Castro Fernandez, Manolis Zampetakis',
-    summary:'When scores such as Shapley value and leave-one-out can guide data selection, and how redundancy and complementarity can make them fail.',
-    href:'https://openreview.net/pdf?id=r5I5zWXtOq',
-    alternate:{label:'Earlier workshop version',href:'https://openreview.net/forum?id=izu3azyS1O'}
-  },
-  defections: {
-    venue:'Preprint · 2023; presented at the FL@FM Workshop at IJCAI · 2024',
-    title:'On the Effect of Defections in Federated Learning and How to Prevent Them',
-    authors:'Minbiao Han, Kumar Kshitij Patel, Han Shao, Lingxiao Wang',
-    href:'https://arxiv.org/abs/2311.16459'
-  },
-  truthfulness: {
-    venue:'AI for Mechanism Design and Strategic Decision Making (AIMS) Workshop at ICLR · 2026',
-    title:'Performative Personalization Incentivizes Truthfulness in Federated Learning',
-    authors:'Kumar Kshitij Patel, Aniket Murhekar',
-    href:'https://openreview.net/forum?id=OZVEmC0ZqO'
-  }
-};
-const selectedPaperIds = ['diffusion','jamia','combineData','valuation','consensus','limits','fairness','bandit'];
+(function(){const mq=window.matchMedia('(max-width:760px)');function fold(){for(const id of ['academic-career','profile-navigation'])document.getElementById(id).open=!mq.matches;}fold();if(mq.addEventListener)mq.addEventListener('change',fold);else mq.addListener(fold);})();
 
+(function () {
+  const root = document.getElementById('patel-website');
+  const news = window.PATEL_NEWS || [];
 const teachingEntries = [
-  {date:'2026 · Yale',title:'Differential privacy and private diffusion',text:'Guest lecture for the Big Data Summer Immersion at Yale (BDSY) program.',href:'https://kkpatel.ttic.edu/BDSY26.pdf',linkLabel:'Lecture slides'},
-  {date:'2024 · TTIJ, Nagoya',title:'Algorithmic Game Theory',text:'Designed and delivered a graduate mini-course.'},
-  {date:'2022 & 2024 · TTIC',title:'Convex Optimization',text:'Teaching assistant; co-developed lecture slides, assignments, and exams, coordinated grading, and taught lectures and tutorials.'},
-  {date:'2023 · TTIC',title:'Mathematical Toolkit',text:'Teaching assistant; co-developed and graded assignments, led weekly tutorials, and held office hours.'},
-  {date:'2023 · UAI',title:'Online Optimization Meets Federated Learning',contributors:'Tutorial co-taught with Aadirupa Saha.',text:'A tutorial connecting online optimization and federated learning.'},
-  {date:'2020–2021 · TTIC',title:'Research at TTIC Colloquium',text:'Teaching assistant; supervised reports from first-year PhD students and introduced colloquium speakers.'}
+  {date:'2024 · TTIJ, Nagoya',title:'Algorithmic Game Theory',text:'I designed and taught this graduate mini-course at the Toyota Technological Institute in Nagoya.'},
+  {date:'2026 · Yale',title:'Differential privacy and private diffusion',text:'I gave this guest lecture for the Big Data Summer Immersion at Yale (BDSY) program.',href:'https://kkpatel.ttic.edu/BDSY26.pdf',linkLabel:'Lecture slides'},
+  {date:'2022 & 2024 · TTIC',title:'Convex Optimization',text:'As a teaching assistant, I helped develop slides, assignments, and exams. I also taught lectures and tutorials and coordinated grading.'},
+  {date:'2023 · TTIC',title:'Mathematical Toolkit',text:'As a teaching assistant, I helped design and grade assignments, led weekly tutorials, and held office hours.'},
+  {date:'2023 · UAI',title:'Online Optimization Meets Federated Learning',text:'Aadirupa Saha and I taught this tutorial at the Conference on Uncertainty in Artificial Intelligence.'},
+  {date:'2020–2021 · TTIC',title:'Research at TTIC Colloquium',text:'As a teaching assistant, I introduced colloquium speakers and supervised first-year PhD students as they wrote their reports.'}
 ];
 const workshopEntries = [
-  {date:'Feb 2026 · Simons Institute',title:'Learning from Heterogeneous Sources',contributors:'Co-organized with John Duchi, Virginia Smith, and Nathan Srebro.',text:'This workshop brought together researchers in optimization, learning theory, and statistics to study how differences among data sources affect collaborative learning. We examined realistic ways to describe heterogeneity and the gap between existing guarantees and the performance of methods used in practice. I helped shape the program, invited speakers, chaired sessions, and designed and led the open-problems session.',href:'https://simons.berkeley.edu/workshops/learning-heterogeneous-sources'},
-  {date:'Aug 2025 · TTIC',title:'Incentives for Collaborative Learning and Data Sharing',contributors:'Co-organized with Sarah Cen, Kate Donahue, Sai Praneeth Karimireddy, Han Shao, and Xinyi Xu.',text:'How can we encourage people and organizations to share valuable data while respecting privacy, ownership, and fair compensation? This workshop explored data valuation, data and model markets, collaboration among competitors, and legal perspectives on data sharing. I co-developed the workshop proposal and helped lead the program, speaker invitations, participant support, and discussions.',href:'https://sites.google.com/ttic.edu/incentivesdatasharing/home'},
-  {date:'Sep 2023 · TTIC',title:'New Frontiers in Federated Learning',contributors:'Co-organized with Aadirupa Saha, Lingxiao Wang, Nathan Srebro, and Zheng Xu.',text:'This workshop examined the gap between federated learning theory and practice, with a focus on efficient optimization and meaningful privacy guarantees. Discussions also covered participation incentives, mechanism design, and fairness. I co-developed the workshop proposal and helped organize invited and contributed talks, posters, participant support, and discussions.',href:'https://sites.google.com/view/tticfl-summerworkshop2023/home'}
+  {date:'Feb 2026 · Simons Institute',title:'Learning from Heterogeneous Sources',contributors:'Co-organized with John Duchi, Virginia Smith, and Nathan Srebro.',text:'Researchers in optimization, learning theory, and statistics came together to ask which differences across data sources matter for collaborative learning. We compared what existing theory guarantees with how the methods perform in practice. I helped shape the program, invited speakers, chaired sessions, and designed and led the open-problems session.',href:'https://simons.berkeley.edu/workshops/learning-heterogeneous-sources'},
+  {date:'Aug 2025 · TTIC',title:'Incentives for Collaborative Learning and Data Sharing',contributors:'Co-organized with Sarah Cen, Kate Donahue, Sai Praneeth Karimireddy, Han Shao, and Xinyi Xu.',text:'What makes sharing data worthwhile, even for competitors? We examined how buyers value data and models, what sellers should receive in return, and how privacy, ownership, and the law shape those exchanges. I helped write the proposal, plan the program, invite speakers, support participants, and lead discussions.',href:'https://sites.google.com/ttic.edu/incentivesdatasharing/home'},
+  {date:'Sep 2023 · TTIC',title:'New Frontiers in Federated Learning',contributors:'Co-organized with Aadirupa Saha, Lingxiao Wang, Nathan Srebro, and Zheng Xu.',text:'We examined how well federated learning methods live up to their theoretical guarantees in practice, particularly when they must train efficiently and protect privacy. We also discussed what makes collaboration fair and which incentives give people a reason to participate. I helped write the proposal, organize invited and contributed talks and posters, support participants, and plan discussions.',href:'https://sites.google.com/view/tticfl-summerworkshop2023/home'}
 ];
 
-  const papers = selectedPaperIds.map(id => publications[id]);
+
   const mk = (tag, cls, text) => {
     const el = document.createElement(tag);
     if (cls) el.className = cls;
@@ -167,54 +31,9 @@ const workshopEntries = [
       {duration:210, easing:'ease-out'}
     );
   }
-  function fillPapers(container) {
-    papers.forEach(p => {
-      const item = mk('article','pp-paper-entry');
-      const meta = mk('p','pp-paper-meta',p.venue);
-      const h = mk('h3');
-      const a = mk('a',null,p.title);
-      a.href = p.href; a.target = '_blank'; a.rel = 'noopener';
-      h.append(a);
-      item.append(meta,h,mk('p','pp-contributors',p.authors),mk('p','pp-paper-summary',p.summary));
-      if (p.alternate) {
-        const alternate = mk('a','pp-paper-alternate',p.alternate.label+' ↗');
-        alternate.href=p.alternate.href; alternate.target='_blank'; alternate.rel='noopener'; item.append(alternate);
-      }
-      if (p.award) item.append(mk('strong','pp-award',p.award));
-      container.append(item);
-    });
-  }
-  root.querySelectorAll('[data-papers]').forEach(fillPapers);
-
-  const topicRoot = document.getElementById('research-topics');
-  const tabs = mk('div','pp-topic-tabs');
-  tabs.setAttribute('role','tablist'); tabs.setAttribute('aria-label','Research directions');
-  const panel = mk('div','pp-topic-panel');
-  panel.id = 'research-topic-panel'; panel.setAttribute('role','tabpanel'); panel.tabIndex = 0;
-  function selectTopic(i, focus = false) {
-    const buttons = [...tabs.children];
-    buttons.forEach((b,j) => { b.setAttribute('aria-selected',String(i===j)); b.tabIndex = i===j ? 0 : -1; });
-    panel.replaceChildren(mk('h3',null,topics[i].title),mk('p',null,topics[i].text));
-    panel.setAttribute('aria-labelledby',buttons[i].id);
-    if (focus) buttons[i].focus();
-    animate(panel);
-  }
-  topics.forEach((t,i) => {
-    const b = mk('button','pp-topic-tab',t.short);
-    b.type = 'button'; b.id = 'research-topic-'+i;
-    b.setAttribute('role','tab'); b.setAttribute('aria-controls',panel.id);
-    b.addEventListener('click',() => selectTopic(i));
-    b.addEventListener('keydown',e => {
-      const next = {ArrowRight:(i+1)%topics.length,ArrowLeft:(i+topics.length-1)%topics.length,Home:0,End:topics.length-1}[e.key];
-      if (next !== undefined) { e.preventDefault(); selectTopic(next,true); }
-    });
-    tabs.append(b);
-  });
-  topicRoot.append(tabs,panel); selectTopic(0);
-
   // One news list changes its collapsed count at the same breakpoint as the layout.
   const wide = window.matchMedia('(min-width: 1180px)');
-  const newsRoot = document.getElementById('news-content');
+  const newsRoot = document.getElementById('news-content'); newsRoot.replaceChildren();
   const mainNews = mk('ul','pp-news-list');
   const extra = mk('div','pp-news-extra'); extra.id = 'news-archive';
   const inner = mk('div'); const archive = mk('ul','pp-news-list');
@@ -222,6 +41,30 @@ const workshopEntries = [
   const newsButton = mk('button','pp-news-more','Show all news'); newsButton.type = 'button';
   newsButton.setAttribute('aria-controls',extra.id);
   let newsExpanded = false;
+  const newsDialog = document.getElementById('full-news-dialog');
+  const closeNewsButton = document.getElementById('full-news-close');
+  const dialogList = newsDialog.querySelector('.pp-dialog-news-list');
+  function closeNewsArchive(restoreFocus=true) {
+    if (!newsDialog.hasAttribute('open')) return;
+    if (typeof newsDialog.close === 'function') newsDialog.close();
+    else newsDialog.removeAttribute('open');
+    dialogList.replaceChildren();
+    if (restoreFocus) newsButton.focus({preventScroll:true});
+    showNewsState();
+  }
+  function openNewsArchive() {
+    dialogList.replaceChildren(...news.map(newsItem));
+    if (typeof newsDialog.showModal === 'function') newsDialog.showModal();
+    else newsDialog.setAttribute('open','');
+    dialogList.scrollTop=0;
+    closeNewsButton.focus({preventScroll:true});
+    showNewsState();
+  }
+  closeNewsButton.addEventListener('click',() => closeNewsArchive());
+  newsDialog.addEventListener('cancel',e => {e.preventDefault(); closeNewsArchive();});
+  newsDialog.addEventListener('keydown',e => {
+    if (e.key==='Escape' && !e.defaultPrevented) {e.preventDefault(); closeNewsArchive();}
+  });
   function newsItem(entry) {
     const today = new Date().toISOString().slice(0,10);
     const upcoming = entry.date.length===10 && entry.date>today;
@@ -242,20 +85,39 @@ const workshopEntries = [
     return li;
   }
   function showNewsState() {
-    newsButton.setAttribute('aria-expanded',String(newsExpanded));
+    newsButton.setAttribute('aria-controls',wide.matches?extra.id:newsDialog.id);
+    if (wide.matches) newsButton.removeAttribute('aria-haspopup');
+    else newsButton.setAttribute('aria-haspopup','dialog');
+    newsButton.setAttribute('aria-expanded',String(wide.matches?newsExpanded:newsDialog.hasAttribute('open')));
     extra.setAttribute('aria-hidden',String(!newsExpanded));
     extra.inert = !newsExpanded;
     extra.classList.toggle('open',newsExpanded);
     newsButton.textContent = newsExpanded ? 'Show less' : 'Show all news';
   }
   function renderNews() {
+    const homeContainer = document.getElementById('home');
+    const center = homeContainer.querySelector('.pp-home-center');
+    const rail = newsRoot.closest('.pp-news');
+    if (wide.matches) {
+      if (rail.parentNode !== homeContainer) homeContainer.appendChild(rail);
+    } else if (rail.parentNode !== center) {
+      center.insertBefore(rail, center.querySelector('.pp-research-content'));
+    }
+    closeNewsArchive(false);
+    newsExpanded = false;
     const limit = wide.matches ? 10 : 3;
     newsRoot.dataset.visibleCount = String(limit);
     mainNews.replaceChildren(); archive.replaceChildren();
-    news.forEach((entry,i) => (i<limit ? mainNews : archive).append(newsItem(entry)));
+    news.forEach((entry,i) => {
+      if (i<limit) mainNews.append(newsItem(entry));
+      else if (wide.matches) archive.append(newsItem(entry));
+    });
     showNewsState();
   }
-  newsButton.addEventListener('click',() => { newsExpanded = !newsExpanded; showNewsState(); });
+  newsButton.addEventListener('click',() => {
+    if(!wide.matches) {openNewsArchive(); return;}
+    newsExpanded = !newsExpanded; showNewsState();
+  });
   newsRoot.append(mainNews,extra,newsButton);
   if (wide.addEventListener) wide.addEventListener('change',renderNews);
   else if (wide.addListener) wide.addListener(renderNews);
@@ -265,32 +127,42 @@ const workshopEntries = [
   const pron = document.getElementById('pronunciation-note');
   const audio = document.getElementById('name-audio');
   const pronunciationStatus = document.getElementById('pronunciation-status');
+  const hideIPA = document.getElementById('hide-ipa');
   const resetPlayer = () => {
     hear.textContent='Hear my name';
     hear.setAttribute('aria-expanded','false');
     pron.hidden=true;
     pronunciationStatus.textContent='';
   };
-  const revealPlayer = () => { hear.hidden=false; };
-  audio.addEventListener('loadedmetadata',revealPlayer);
-  if(audio.readyState>=1) revealPlayer();
-  audio.addEventListener('ended',resetPlayer);
-  audio.addEventListener('error',() => { resetPlayer(); hear.hidden=true; });
+  const readyToReplay = () => {
+    hear.textContent='Replay my name';
+    pronunciationStatus.textContent='';
+  };
+  hear.hidden=false;
+  audio.addEventListener('ended',readyToReplay);
+  audio.addEventListener('error',() => {
+    if (!pron.hidden) {
+      readyToReplay();
+      pronunciationStatus.textContent='Audio unavailable. The IPA is shown above.';
+    }
+  });
+  hideIPA.addEventListener('click',() => {
+    audio.pause(); audio.currentTime=0;
+    resetPlayer(); hear.focus();
+  });
   hear.addEventListener('click',async () => {
-    if(!audio.paused) { audio.pause(); audio.currentTime=0; resetPlayer(); return; }
+    pron.hidden=false;
+    hear.setAttribute('aria-expanded','true');
+    if(!audio.paused) { audio.pause(); audio.currentTime=0; readyToReplay(); return; }
     try {
       await audio.play();
+      if (pron.hidden || audio.paused) return;
       hear.textContent='Stop pronunciation';
-      hear.setAttribute('aria-expanded','true');
-      pron.hidden=false;
       pronunciationStatus.textContent='Playing pronunciation.';
     } catch {
-      resetPlayer();
-      if(!audio.error) {
-        pron.hidden=false;
-        hear.setAttribute('aria-expanded','true');
-        pronunciationStatus.textContent='Unable to play the pronunciation. Please try again.';
-      }
+      if (pron.hidden) return;
+      readyToReplay();
+      pronunciationStatus.textContent='Audio unavailable. The IPA is shown above.';
     }
   });
   const bio = document.getElementById('short-bio');
@@ -353,11 +225,13 @@ const workshopEntries = [
   function fillSubpage(page) {
     sub.replaceChildren();
     if(page==='teaching') {
-      sub.append(mk('p','pp-eyebrow','Teaching'),mk('h2',null,'Courses, lectures, and tutorials.'));
+      sub.append(mk('p','pp-eyebrow','Teaching'),mk('h1',null,'Courses, lectures, and tutorials.'));
+      sub.append(mk('p','pp-teaching-intro','I am prepared to teach introductory machine learning, mathematical foundations for machine learning, convex optimization, and statistical learning theory. At the graduate level, I would also like to offer courses in distributed optimization, differential privacy, algorithmic game theory, and data economics.'),
+        mk('h2','pp-teaching-experience','Teaching experience'));
       fillEntries(teachingEntries,'teaching');
     }
     if(page==='workshops') {
-      sub.append(mk('p','pp-eyebrow','Workshop organization'),mk('h2',null,'Bringing researchers together.'));
+      sub.append(mk('p','pp-eyebrow','Workshop organization'),mk('h1',null,'Workshops on collaborative learning'));
       fillEntries(workshopEntries,'workshops');
     }
     if(page==='miscellany') {
@@ -367,21 +241,27 @@ const workshopEntries = [
     const backRow=mk('p','pp-back-row'); backRow.append(back); sub.append(backRow);
   }
   let activePage='';
-  const pageTitles={home:'Machine learning',teaching:'Teaching',workshops:'Workshop organization',miscellany:'Miscellany'};
+  const pageTitles={home:'Collaborative Machine Learning',teaching:'Teaching',workshops:'Workshop organization',miscellany:'Miscellany'};
   function navigate(page, moveFocus=false) {
-    if(!Object.hasOwn(pageTitles,page)) page='home';
+    const papersRequested=page==='papers';
+    if(papersRequested || !Object.hasOwn(pageTitles,page)) page='home';
+    const selectedRoute=papersRequested?'papers':page;
     const changed=activePage!==page;
+    if(page!=='home') closeNewsArchive(false);
     if(page!=='home' && changed) fillSubpage(page);
     home.hidden=page!=='home'; sub.hidden=page==='home'; activePage=page;
-    root.querySelectorAll('.pp-margin nav [data-page]').forEach(n => {
-      const selected=n.dataset.page===page;
+    root.querySelectorAll('.r4-nav [data-page]').forEach(n => {
+      const selected=n.dataset.page===selectedRoute;
       n.classList.toggle('current',selected);
-      if(selected) n.setAttribute('aria-current','page'); else n.removeAttribute('aria-current');
+      if(selected) n.setAttribute('aria-current',papersRequested?'location':'page'); else n.removeAttribute('aria-current');
     });
-    document.title='Kumar Kshitij Patel — '+pageTitles[page];
-    if(moveFocus) {
-      const main=document.getElementById('main-content'); main.focus({preventScroll:true});
-      if(main.scrollIntoView) main.scrollIntoView({block:'start',behavior:'auto'});
+    document.title='Kumar Kshitij Patel | '+pageTitles[page];
+    if(papersRequested) document.dispatchEvent(new Event('patel:papers-overview'));
+    if(moveFocus || papersRequested) {
+      if (window.matchMedia('(max-width:760px)').matches) document.getElementById('profile-navigation').open=false;
+      const target=document.getElementById(papersRequested?'papers-heading':'main-content');
+      target.focus({preventScroll:true});
+      if(target.scrollIntoView) target.scrollIntoView({block:'start',behavior:'auto'});
     }
     if(changed) animate(page==='home'?home:sub);
   }
@@ -394,7 +274,10 @@ const workshopEntries = [
     const link=e.target.closest('[data-page]');
     if(!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    if(window.history?.pushState) window.history.pushState({},'',link.getAttribute('href'));
+    const href=link.getAttribute('href');
+    if(window.location.hash!==href) {
+      try { window.history.pushState({},'',href); } catch { window.location.hash=href; }
+    }
     navigate(link.dataset.page,true);
   });
   window.addEventListener('popstate',readLocation);
@@ -412,3 +295,151 @@ const workshopEntries = [
     if (!loaded.every(faces => faces.length && faces.every(f => f.status === 'loaded'))) throw new Error('Font unavailable');
   }).catch(() => { notice.hidden = false; notice.textContent = 'Some fonts could not load. Please refresh the page to try again.'; });
 })();
+
+(function () {
+  'use strict';
+  function start() {
+    const el = id => document.getElementById(id);
+    const data = JSON.parse(el('research-data').textContent);
+    const tabs = el('research-tablist'), panel = el('research-topic-panel');
+    const jump = el('paper-jump'), more = el('paper-more');
+    const list = el('paper-list'), note = el('paper-note'), buttons = new Map();
+    const make = (tag, cls, str) => {
+      const elem = document.createElement(tag);
+      if (cls) elem.className = cls;
+      if (str != null) elem.textContent = str;
+      return elem;
+    };
+    const link = (href, label, cls) => {
+      const a = make('a', cls, label); a.href = href; return a;
+    };
+    const paperCount = n => n + (n === 1 ? ' paper' : ' papers');
+    let topic = data.topics.find(t => t.id === 'privacy') || data.topics[0];
+    let mode = 'fixed', expanded = false;
+    function paperArticle(p) {
+      const entry = make('article', 'pp-paper-entry');
+      const venue = make('p', 'pp-paper-meta', p.venue || '');
+      const heading = make('h3');
+      if (p.isOverview || !p.href) heading.textContent = p.title;
+      else heading.append(link(p.href, p.title));
+      entry.append(venue, heading);
+      if (p.authors) entry.append(make('p', 'pp-contributors', p.authors));
+      if (p.authorNote) entry.append(make('p', 'pp-contribution-note', p.authorNote));
+      if (p.summary) entry.append(make('p', 'pp-paper-summary', p.summary));
+      if (p.award) entry.append(make('strong', 'pp-award', p.award));
+      if (p.isOverview && p.href)
+        entry.append(link(p.href, p.linkLabel || 'Project overview', 'pp-paper-alternate'));
+      if (p.alternate && p.alternate.href)
+        entry.append(link(p.alternate.href, p.alternate.label || 'Alternate version', 'pp-paper-alternate'));
+      return entry;
+    }
+    function renderPapers() {
+      const fixed = mode === 'fixed';
+      const LIMIT = fixed ? 4 : 3;
+      const ids = Array.from(new Set(fixed ? data.showcase : topic.papers)).filter(id => data.papers[id]);
+      const visible = expanded ? ids : ids.slice(0, LIMIT);
+      const scope = fixed ? 'Across all topics' : topic.short;
+      el('list-label').textContent = scope + ' · ' + paperCount(ids.length);
+      jump.textContent = 'View papers on ' + topic.short;
+      jump.hidden = !fixed;
+      list.replaceChildren(...visible.map(id => paperArticle(data.papers[id])));
+      const stars = visible.some(id => !data.papers[id].authorNote && (data.papers[id].authors || '').includes('*'));
+      note.textContent = stars ? '* Starred authors on the same paper contributed equally.' +
+        (visible.includes('fairness') ? ' The IJCAI author list is alphabetical.' : '') : '';
+      note.hidden = !stars;
+      more.hidden = ids.length <= LIMIT;
+      more.setAttribute('aria-expanded', String(expanded && ids.length > LIMIT));
+      more.textContent = expanded ? 'Show fewer papers' :
+        'Show ' + Math.max(0, ids.length - LIMIT) + ' more ' + (ids.length - LIMIT === 1 ? 'paper' : 'papers');
+    }
+    function renderParts(target, parts) {
+      target.replaceChildren();
+      for (const part of parts) {
+        if (typeof part === 'string') { target.append(document.createTextNode(part)); continue; }
+        if (part.strong) { target.append(make('strong','pp-guarantee',part.strong)); continue; }
+        const p = data.papers[part.paper];
+        target.append(link(p.href,part.text));
+      }
+    }
+    function paintVision(t) {
+      const sentence = t.description;
+      if (!t.emphasis) el('topic-description').textContent = sentence;
+      else {
+        const offset = sentence.indexOf(t.emphasis);
+        renderParts(el('topic-description'),[sentence.slice(0,offset),{strong:t.emphasis},sentence.slice(offset+t.emphasis.length)]);
+      }
+      renderParts(el('topic-proof'),t.proof);
+    }
+
+    function select(t, keyboard, initial = false) {
+      const changed = t.id !== topic.id;
+      topic = t;
+      for (const [id, btn] of buttons) {
+        const selected = id === t.id;
+        btn.tabIndex = selected ? 0 : -1;
+        btn.setAttribute('aria-selected', String(selected));
+      }
+      panel.setAttribute('aria-labelledby', buttons.get(t.id).id);
+      el('topic-question').textContent = t.question;
+      paintVision(t);
+      if (changed) expanded = false;
+      setMode(initial ? 'fixed' : 'topic');
+      if (keyboard) buttons.get(t.id).focus();
+    }
+    tabs.setAttribute('role', 'tablist');
+    panel.setAttribute('role', 'tabpanel');
+    tabs.replaceChildren();
+    for (const t of data.topics) {
+      const b = make('button', 'pp-topic-tab', t.short);
+      b.type = 'button'; b.id = 'research-tab-' + t.id;
+      b.dataset.topic = t.id;
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', panel.id);
+      b.addEventListener('click', () => select(t, false));
+      b.addEventListener('keydown', e => {
+        const available = data.topics;
+        const pos = available.findIndex(x => x.id === t.id);
+        const next = {ArrowRight:(pos+1)%available.length, ArrowLeft:(pos+available.length-1)%available.length, Home:0, End:available.length-1}[e.key];
+        if (next !== undefined) {e.preventDefault(); select(available[next], true);}
+      });
+      tabs.append(b); buttons.set(t.id,b);
+    }
+    function setMode(v) {
+      if (mode !== v) expanded = false;
+      mode = v;
+      for (const name of ['topic', 'fixed']) {
+        el('paper-mode-' + name).setAttribute('aria-pressed', String(v === name));
+      }
+      renderPapers();
+    }
+    for (const v of ['fixed', 'topic'])
+      el('paper-mode-' + v).addEventListener('click', () => setMode(v));
+    document.addEventListener('patel:papers-overview', () => {
+      expanded = false;
+      setMode('fixed');
+    });
+    more.setAttribute('aria-controls', list.id);
+    more.addEventListener('click', () => {expanded = !expanded; renderPapers();});
+    jump.addEventListener('click', () => {
+      setMode('topic');
+      const h = el('papers-heading');
+      h.focus({preventScroll:true});
+      if (h.scrollIntoView) h.scrollIntoView({block:'start'});
+    });
+    select(topic, false, true);
+  }
+  if (document.getElementById('research-data') && document.getElementById('paper-list')) start();
+  else document.addEventListener('DOMContentLoaded', start, {once:true});
+}());
+
+(function(){
+          const menu=document.getElementById('profile-navigation');
+          const small=window.matchMedia('(max-width:760px)');
+          document.addEventListener('click',function(e){
+            if(small.matches && menu.open && (!menu.contains(e.target)||e.target.closest('a'))) menu.open=false;
+          });
+          document.addEventListener('keydown',function(e){
+            if(e.key==='Escape' && small.matches && menu.open){
+              menu.open=false; menu.querySelector('summary').focus(); e.preventDefault();
+            }
+          });
+        })();
