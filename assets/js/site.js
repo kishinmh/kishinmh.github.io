@@ -1,11 +1,34 @@
-(function(){const mq=window.matchMedia('(max-width:760px)');function fold(){for(const id of ['academic-career','profile-navigation'])document.getElementById(id).open=!mq.matches;}fold();if(mq.addEventListener)mq.addEventListener('change',fold);else mq.addListener(fold);})();
-
 (function () {
   const root = document.getElementById('patel-website');
   const news = window.PATEL_NEWS || [];
+
+  // The native checkbox also reveals the same entries when scripting is off.
+  const careerCheck = document.getElementById('show-earlier-career');
+  if (careerCheck) {
+    const label = careerCheck.labels[0];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = label.className;
+    button.setAttribute('aria-controls', careerCheck.getAttribute('aria-controls'));
+    button.append(...label.childNodes);
+    label.replaceWith(button);
+    careerCheck.hidden = true;
+    const syncCareerToggle = () => {
+      button.setAttribute('aria-expanded', String(careerCheck.checked));
+      button.setAttribute('aria-label', careerCheck.checked ? 'Less of the academic timeline' : 'More of the academic timeline');
+    };
+    syncCareerToggle();
+    button.addEventListener('click', event => {
+      careerCheck.checked = !careerCheck.checked;
+      syncCareerToggle();
+      if (careerCheck.checked && event.detail === 0)
+        document.querySelector('#career-iit .pp-school').focus();
+    });
+  }
+
 const teachingEntries = [
   {date:'2024 · TTIJ, Nagoya',title:'Algorithmic Game Theory',text:'I designed and taught this graduate mini-course at the Toyota Technological Institute in Nagoya.'},
-  {date:'2026 · Yale',title:'Differential privacy and private diffusion',text:'I gave this guest lecture for the Big Data Summer Immersion at Yale (BDSY) program.',href:'https://kkpatel.ttic.edu/BDSY26.pdf',linkLabel:'Lecture slides'},
+  {date:'2026 · Yale',title:'Differential Privacy and Private Diffusion',text:'I gave this guest lecture for the Big Data Summer Immersion at Yale (BDSY) program.',href:'https://kkpatel.ttic.edu/BDSY26.pdf',linkLabel:'Lecture slides'},
   {date:'2022 & 2024 · TTIC',title:'Convex Optimization',text:'As a teaching assistant, I helped develop slides, assignments, and exams. I also taught lectures and tutorials and coordinated grading.'},
   {date:'2023 · TTIC',title:'Mathematical Toolkit',text:'As a teaching assistant, I helped design and grade assignments, led weekly tutorials, and held office hours.'},
   {date:'2023 · UAI',title:'Online Optimization Meets Federated Learning',text:'Aadirupa Saha and I taught this tutorial at the Conference on Uncertainty in Artificial Intelligence.'},
@@ -95,17 +118,9 @@ const workshopEntries = [
     newsButton.textContent = newsExpanded ? 'Show less' : 'Show all news';
   }
   function renderNews() {
-    const homeContainer = document.getElementById('home');
-    const center = homeContainer.querySelector('.pp-home-center');
-    const rail = newsRoot.closest('.pp-news');
-    if (wide.matches) {
-      if (rail.parentNode !== homeContainer) homeContainer.appendChild(rail);
-    } else if (rail.parentNode !== center) {
-      center.insertBefore(rail, center.querySelector('.pp-research-content'));
-    }
     closeNewsArchive(false);
     newsExpanded = false;
-    const limit = wide.matches ? 10 : 3;
+    const limit = wide.matches ? 4 : 3;
     newsRoot.dataset.visibleCount = String(limit);
     mainNews.replaceChildren(); archive.replaceChildren();
     news.forEach((entry,i) => {
@@ -127,7 +142,7 @@ const workshopEntries = [
   const pron = document.getElementById('pronunciation-note');
   const audio = document.getElementById('name-audio');
   const pronunciationStatus = document.getElementById('pronunciation-status');
-  const hideIPA = document.getElementById('hide-ipa');
+  const hidePronunciation = document.getElementById('hide-pronunciation');
   const resetPlayer = () => {
     hear.textContent='Hear my name';
     hear.setAttribute('aria-expanded','false');
@@ -143,10 +158,10 @@ const workshopEntries = [
   audio.addEventListener('error',() => {
     if (!pron.hidden) {
       readyToReplay();
-      pronunciationStatus.textContent='Audio unavailable. The IPA is shown above.';
+      pronunciationStatus.textContent='Audio unavailable. Both spellings are shown above.';
     }
   });
-  hideIPA.addEventListener('click',() => {
+  hidePronunciation.addEventListener('click',() => {
     audio.pause(); audio.currentTime=0;
     resetPlayer(); hear.focus();
   });
@@ -162,7 +177,7 @@ const workshopEntries = [
     } catch {
       if (pron.hidden) return;
       readyToReplay();
-      pronunciationStatus.textContent='Audio unavailable. The IPA is shown above.';
+      pronunciationStatus.textContent='Audio unavailable. Both spellings are shown above.';
     }
   });
   const bio = document.getElementById('short-bio');
@@ -225,45 +240,79 @@ const workshopEntries = [
   function fillSubpage(page) {
     sub.replaceChildren();
     if(page==='teaching') {
-      sub.append(mk('p','pp-eyebrow','Teaching'),mk('h1',null,'Courses, lectures, and tutorials.'));
+      sub.append(mk('p','pp-eyebrow','Teaching'),mk('h1',null,'Courses, Lectures, and Tutorials'));
       sub.append(mk('p','pp-teaching-intro','I am prepared to teach introductory machine learning, mathematical foundations for machine learning, convex optimization, and statistical learning theory. At the graduate level, I would also like to offer courses in distributed optimization, differential privacy, algorithmic game theory, and data economics.'),
-        mk('h2','pp-teaching-experience','Teaching experience'));
+        mk('h2','pp-teaching-experience','Teaching Experience'));
       fillEntries(teachingEntries,'teaching');
     }
     if(page==='workshops') {
-      sub.append(mk('p','pp-eyebrow','Workshop organization'),mk('h1',null,'Workshops on collaborative learning'));
+      sub.append(mk('p','pp-eyebrow','Workshop Organization'),mk('h1',null,'Workshops on Collaborative Learning'));
       fillEntries(workshopEntries,'workshops');
     }
     if(page==='miscellany') {
-      sub.append(mk('p','pp-eyebrow','Miscellany'),mk('h2',null,'Food, art, and culture.'),mk('p',null,'A place for occasional notes, discoveries, and longer reflections beyond research.'),mk('p','pp-empty-note','First notes to come.'));
+      sub.append(mk('p','pp-eyebrow','Miscellany'),mk('h2',null,'Food, Art, and Culture'),mk('p',null,'A place for occasional notes, discoveries, and longer reflections beyond research.'),mk('p','pp-empty-note','First notes to come.'));
     }
     const back=mk('a','pp-back','Back to home'); back.href='#home'; back.dataset.page='home';
     const backRow=mk('p','pp-back-row'); backRow.append(back); sub.append(backRow);
   }
+
+  const pubIndex = document.getElementById('papers');
+  // Without JS these IDs select the static pages. With routing enabled, the
+  // hash names a page, so the browser should not also scroll to a nested anchor.
+  pubIndex.id = 'publication-index';
+  home.id = 'home-page';
+  const phoneLayout = window.matchMedia('(max-width:760px)');
+  const pubFilters = pubIndex.querySelector('.pub-filter');
+  const pubButtons = Array.from(pubFilters.querySelectorAll('button[data-theme]'));
+  const pubGroups = Array.from(pubIndex.querySelectorAll('[data-publication-group]'));
+  function filterPublications(topic='all') {
+    let count=0;
+    pubButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===topic)));
+    pubGroups.forEach(group=>{
+      let found=0;
+      group.querySelectorAll('[data-academic-paper]').forEach(p=>{
+        p.hidden=topic!=='all' && !p.dataset.researchAreas.split(' ').includes(topic);
+        if(!p.hidden) found++;
+      });
+      group.hidden=found===0; count+=found;
+    });
+    document.getElementById('publication-index-count').textContent='Showing '+count+(count===1?' paper.':' papers.');
+  }
+  pubFilters.hidden=false;
+  pubButtons.forEach(b=>b.addEventListener('click',()=>filterPublications(b.dataset.theme)));
   let activePage='';
-  const pageTitles={home:'Collaborative Machine Learning',teaching:'Teaching',workshops:'Workshop organization',miscellany:'Miscellany'};
+  const pageTitles={home:'Collaborative Machine Learning',papers:'Papers',teaching:'Teaching',workshops:'Workshop Organization',miscellany:'Miscellany'};
   function navigate(page, moveFocus=false) {
     const papersRequested=page==='papers';
-    if(papersRequested || !Object.hasOwn(pageTitles,page)) page='home';
-    const selectedRoute=papersRequested?'papers':page;
+    if(!Object.hasOwn(pageTitles,page)) page='home';
+    const selectedRoute=page;
     const changed=activePage!==page;
     if(page!=='home') closeNewsArchive(false);
-    if(page!=='home' && changed) fillSubpage(page);
-    home.hidden=page!=='home'; sub.hidden=page==='home'; activePage=page;
+    if(page!=='home' && !papersRequested && changed) fillSubpage(page);
+    pubIndex.classList.toggle('pp-route-open',papersRequested);
+    if(papersRequested && changed) filterPublications();
+    home.hidden=page!=='home'; sub.hidden=page==='home' || papersRequested; activePage=page;
     root.querySelectorAll('.r4-nav [data-page]').forEach(n => {
       const selected=n.dataset.page===selectedRoute;
       n.classList.toggle('current',selected);
-      if(selected) n.setAttribute('aria-current',papersRequested?'location':'page'); else n.removeAttribute('aria-current');
+      if(selected) n.setAttribute('aria-current','page'); else n.removeAttribute('aria-current');
     });
     document.title='Kumar Kshitij Patel | '+pageTitles[page];
-    if(papersRequested) document.dispatchEvent(new Event('patel:papers-overview'));
-    if(moveFocus || papersRequested) {
-      if (window.matchMedia('(max-width:760px)').matches) document.getElementById('profile-navigation').open=false;
-      const target=document.getElementById(papersRequested?'papers-heading':'main-content');
+    if(page==='home') document.dispatchEvent(new Event('patel:papers-overview'));
+    const phoneName=document.getElementById('phone-name');
+    if(page==='home') { phoneName.setAttribute('role','heading'); phoneName.setAttribute('aria-level','1'); }
+    else { phoneName.removeAttribute('role'); phoneName.removeAttribute('aria-level'); }
+    if(moveFocus || (changed && papersRequested && phoneLayout.matches)) {
+      const atHome=page==='home';
+      const id=papersRequested ? 'publication-index-heading' :
+        atHome ? (phoneLayout.matches ? 'phone-name' : 'name-heading') : 'main-content';
+      const target=document.getElementById(id);
       target.focus({preventScroll:true});
-      if(target.scrollIntoView) target.scrollIntoView({block:'start',behavior:'auto'});
+      // The desktop pages share a profile column; phones stack it above the content.
+      if(atHome || !phoneLayout.matches) window.scrollTo({top:0,behavior:'auto'});
+      else target.scrollIntoView({block:'start',behavior:'auto'});
     }
-    if(changed) animate(page==='home'?home:sub);
+    if(changed) animate(page==='home'?home:papersRequested?pubIndex:sub);
   }
   function readLocation() {
     if(window.location.hash==='#main-content') return;
@@ -287,7 +336,6 @@ const workshopEntries = [
   const notice = document.getElementById('font-state');
   if (document.fonts) Promise.all([
     document.fonts.load('400 24px "Patel Eczar"','Kumar Kshitij Patel'),
-    document.fonts.load('400 24px "Patel Eczar"','कुमार क्षितिज पटेल'),
     document.fonts.load('400 18px "Patel Karma"','Learning from heterogeneous data.'),
     document.fonts.load('700 18px "Patel Karma"','The Unreasonable Effectiveness of Local Updates.'),
     document.fonts.load('700 14px "Patel Karma"','Distinguished Paper Award')
@@ -302,7 +350,7 @@ const workshopEntries = [
     const el = id => document.getElementById(id);
     const data = JSON.parse(el('research-data').textContent);
     const tabs = el('research-tablist'), panel = el('research-topic-panel');
-    const jump = el('paper-jump'), more = el('paper-more');
+    const all = el('paper-mode-all'), more = el('paper-more');
     const list = el('paper-list'), note = el('paper-note'), buttons = new Map();
     const make = (tag, cls, str) => {
       const elem = document.createElement(tag);
@@ -314,8 +362,9 @@ const workshopEntries = [
       const a = make('a', cls, label); a.href = href; return a;
     };
     const paperCount = n => n + (n === 1 ? ' paper' : ' papers');
-    let topic = data.topics.find(t => t.id === 'privacy') || data.topics[0];
-    let mode = 'fixed', expanded = false;
+    const byId = new Map(data.topics.map(t => [t.id,t]));
+    const jump = el('topic-papers');
+    let topic = null, paperTopic = null, expanded = false;
     function paperArticle(p) {
       const entry = make('article', 'pp-paper-entry');
       const venue = make('p', 'pp-paper-meta', p.venue || '');
@@ -331,21 +380,34 @@ const workshopEntries = [
         entry.append(link(p.href, p.linkLabel || 'Project overview', 'pp-paper-alternate'));
       if (p.alternate && p.alternate.href)
         entry.append(link(p.alternate.href, p.alternate.label || 'Alternate version', 'pp-paper-alternate'));
+      const tags = make('p', 'pp-paper-tags');
+      tags.append(make('span', 'pp-sr-only', 'Research Themes: '));
+      p.tags.forEach((id, i) => {
+        if (i) {
+          const separator = make('span', '', ' · ');
+          separator.setAttribute('aria-hidden','true'); tags.append(separator,make('span','pp-sr-only',', '));
+        }
+        const name = make('span','pp-theme-name',byId.get(id).short);
+        name.dataset.theme = id;
+        tags.append(name);
+      });
+      entry.append(tags);
       return entry;
     }
     function renderPapers() {
-      const fixed = mode === 'fixed';
-      const LIMIT = fixed ? 4 : 3;
-      const ids = Array.from(new Set(fixed ? data.showcase : topic.papers)).filter(id => data.papers[id]);
+      const fixed = paperTopic === null;
+      const LIMIT = fixed ? 4 : Infinity;
+      const ids = Array.from(new Set(fixed ? data.showcase : paperTopic.papers)).filter(id => data.papers[id]);
       const visible = expanded ? ids : ids.slice(0, LIMIT);
-      const scope = fixed ? 'Across all topics' : topic.short;
-      el('list-label').textContent = scope + ' · ' + paperCount(ids.length);
-      jump.textContent = 'View papers on ' + topic.short;
-      jump.hidden = !fixed;
+      el('list-label').textContent = 'Showing ' + visible.length + ' of ' + paperCount(ids.length) +
+        (fixed ? ' across all topics.' : ' in ' + paperTopic.short + '.');
+      el('paper-topic-label').textContent = fixed ? '' : ' · ' + paperTopic.short;
+      if (fixed) delete el('paper-topic-label').dataset.theme;
+      else el('paper-topic-label').dataset.theme = paperTopic.id;
+      all.setAttribute('aria-pressed', String(fixed));
       list.replaceChildren(...visible.map(id => paperArticle(data.papers[id])));
       const stars = visible.some(id => !data.papers[id].authorNote && (data.papers[id].authors || '').includes('*'));
-      note.textContent = stars ? '* Starred authors on the same paper contributed equally.' +
-        (visible.includes('fairness') ? ' The IJCAI author list is alphabetical.' : '') : '';
+      note.textContent = stars ? '* Starred authors on the same paper contributed equally.' : '';
       note.hidden = !stars;
       more.hidden = ids.length <= LIMIT;
       more.setAttribute('aria-expanded', String(expanded && ids.length > LIMIT));
@@ -371,75 +433,39 @@ const workshopEntries = [
       renderParts(el('topic-proof'),t.proof);
     }
 
-    function select(t, keyboard, initial = false) {
-      const changed = t.id !== topic.id;
-      topic = t;
-      for (const [id, btn] of buttons) {
-        const selected = id === t.id;
-        btn.tabIndex = selected ? 0 : -1;
-        btn.setAttribute('aria-selected', String(selected));
+    function select(next) {
+      topic = next;
+      for (const [id, button] of buttons)
+        button.setAttribute('aria-pressed', String(!!next && next.id === id));
+      if (next) {
+        el('topic-question').textContent = next.question;
+        paintVision(next);
+        panel.hidden = false;
+        jump.textContent = 'Show papers on ' + next.short.toLowerCase().replace(' & ', ' and ');
       }
-      panel.setAttribute('aria-labelledby', buttons.get(t.id).id);
-      el('topic-question').textContent = t.question;
-      paintVision(t);
-      if (changed) expanded = false;
-      setMode(initial ? 'fixed' : 'topic');
-      if (keyboard) buttons.get(t.id).focus();
     }
-    tabs.setAttribute('role', 'tablist');
-    panel.setAttribute('role', 'tabpanel');
-    tabs.replaceChildren();
     for (const t of data.topics) {
-      const b = make('button', 'pp-topic-tab', t.short);
-      b.type = 'button'; b.id = 'research-tab-' + t.id;
-      b.dataset.topic = t.id;
-      b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', panel.id);
-      b.addEventListener('click', () => select(t, false));
-      b.addEventListener('keydown', e => {
-        const available = data.topics;
-        const pos = available.findIndex(x => x.id === t.id);
-        const next = {ArrowRight:(pos+1)%available.length, ArrowLeft:(pos+available.length-1)%available.length, Home:0, End:available.length-1}[e.key];
-        if (next !== undefined) {e.preventDefault(); select(available[next], true);}
-      });
+      const b = make('button','pp-topic-tab',t.short);
+      b.type='button';
+      b.dataset.theme=t.id;
+      b.setAttribute('aria-pressed','false');
+      b.setAttribute('aria-controls','research-topic-panel');
+      b.addEventListener('click',() => select(t));
       tabs.append(b); buttons.set(t.id,b);
     }
-    function setMode(v) {
-      if (mode !== v) expanded = false;
-      mode = v;
-      for (const name of ['topic', 'fixed']) {
-        el('paper-mode-' + name).setAttribute('aria-pressed', String(v === name));
-      }
-      renderPapers();
-    }
-    for (const v of ['fixed', 'topic'])
-      el('paper-mode-' + v).addEventListener('click', () => setMode(v));
-    document.addEventListener('patel:papers-overview', () => {
-      expanded = false;
-      setMode('fixed');
-    });
-    more.setAttribute('aria-controls', list.id);
-    more.addEventListener('click', () => {expanded = !expanded; renderPapers();});
+    tabs.hidden=false; all.hidden=false;
+    function setPapers(t) { paperTopic=t; expanded=false; renderPapers(); }
     jump.addEventListener('click', () => {
-      setMode('topic');
-      const h = el('papers-heading');
-      h.focus({preventScroll:true});
-      if (h.scrollIntoView) h.scrollIntoView({block:'start'});
+      setPapers(topic);
+      const heading=el('papers-heading');
+      heading.focus({preventScroll:true}); heading.scrollIntoView({block:'start',behavior:'auto'});
     });
-    select(topic, false, true);
+    all.addEventListener('click', () => setPapers(null));
+    function defaultOverview() { select(byId.get('privacy')); setPapers(null); }
+    document.addEventListener('patel:papers-overview',defaultOverview);
+    more.addEventListener('click',() => { expanded=!expanded; renderPapers(); });
+    defaultOverview();
   }
   if (document.getElementById('research-data') && document.getElementById('paper-list')) start();
   else document.addEventListener('DOMContentLoaded', start, {once:true});
 }());
-
-(function(){
-          const menu=document.getElementById('profile-navigation');
-          const small=window.matchMedia('(max-width:760px)');
-          document.addEventListener('click',function(e){
-            if(small.matches && menu.open && (!menu.contains(e.target)||e.target.closest('a'))) menu.open=false;
-          });
-          document.addEventListener('keydown',function(e){
-            if(e.key==='Escape' && small.matches && menu.open){
-              menu.open=false; menu.querySelector('summary').focus(); e.preventDefault();
-            }
-          });
-        })();
