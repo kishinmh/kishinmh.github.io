@@ -1,6 +1,7 @@
 (function () {
   const root = document.getElementById('patel-website');
   const news = window.PATEL_NEWS || [];
+  const phoneLayout = window.matchMedia('(max-width:760px)');
 
   // The native checkbox also reveals the same entries when scripting is off.
   const careerCheck = document.getElementById('show-earlier-career');
@@ -21,23 +22,25 @@
     button.addEventListener('click', event => {
       careerCheck.checked = !careerCheck.checked;
       syncCareerToggle();
-      if (careerCheck.checked && event.detail === 0)
-        document.querySelector('#career-iit .pp-school').focus();
+      if (careerCheck.checked && event.detail === 0) {
+        const firstNew = phoneLayout.matches ? 'career-simons' : 'career-iit';
+        document.getElementById(firstNew).querySelector('.pp-school').focus();
+      }
     });
   }
 
 const teachingEntries = [
   {date:'2024 · TTIJ, Nagoya',title:'Algorithmic Game Theory',text:'I designed and taught this graduate mini-course at the Toyota Technological Institute in Nagoya.'},
-  {date:'2026 · Yale',title:'Differential Privacy and Private Diffusion',text:'I gave this guest lecture for the Big Data Summer Immersion at Yale (BDSY) program.',href:'https://kkpatel.ttic.edu/BDSY26.pdf',linkLabel:'Lecture slides'},
+  {date:'2026 · Yale',title:'Differential Privacy and Private Diffusion',text:'I gave this introductory guest lecture to undergraduates in the Big Data Summer Immersion at Yale (BDSY) program.',href:'https://kkpatel.ttic.edu/BDSY26.pdf',linkLabel:'Lecture slides'},
   {date:'2022 & 2024 · TTIC',title:'Convex Optimization',text:'As a teaching assistant, I helped develop slides, assignments, and exams. I also taught lectures and tutorials and coordinated grading.'},
   {date:'2023 · TTIC',title:'Mathematical Toolkit',text:'As a teaching assistant, I helped design and grade assignments, led weekly tutorials, and held office hours.'},
   {date:'2023 · UAI',title:'Online Optimization Meets Federated Learning',text:'Aadirupa Saha and I taught this tutorial at the Conference on Uncertainty in Artificial Intelligence.'},
   {date:'2020–2021 · TTIC',title:'Research at TTIC Colloquium',text:'As a teaching assistant, I introduced colloquium speakers and supervised first-year PhD students as they wrote their reports.'}
 ];
 const workshopEntries = [
-  {date:'Feb 2026 · Simons Institute',title:'Learning from Heterogeneous Sources',contributors:'Co-organized with John Duchi, Virginia Smith, and Nathan Srebro.',text:'Researchers in optimization, learning theory, and statistics came together to ask which differences across data sources matter for collaborative learning. We compared what existing theory guarantees with how the methods perform in practice. I helped shape the program, invited speakers, chaired sessions, and designed and led the open-problems session.',href:'https://simons.berkeley.edu/workshops/learning-heterogeneous-sources'},
-  {date:'Aug 2025 · TTIC',title:'Incentives for Collaborative Learning and Data Sharing',contributors:'Co-organized with Sarah Cen, Kate Donahue, Sai Praneeth Karimireddy, Han Shao, and Xinyi Xu.',text:'What makes sharing data worthwhile, even for competitors? We examined how buyers value data and models, what sellers should receive in return, and how privacy, ownership, and the law shape those exchanges. I helped write the proposal, plan the program, invite speakers, support participants, and lead discussions.',href:'https://sites.google.com/ttic.edu/incentivesdatasharing/home'},
-  {date:'Sep 2023 · TTIC',title:'New Frontiers in Federated Learning',contributors:'Co-organized with Aadirupa Saha, Lingxiao Wang, Nathan Srebro, and Zheng Xu.',text:'We examined how well federated learning methods live up to their theoretical guarantees in practice, particularly when they must train efficiently and protect privacy. We also discussed what makes collaboration fair and which incentives give people a reason to participate. I helped write the proposal, organize invited and contributed talks and posters, support participants, and plan discussions.',href:'https://sites.google.com/view/tticfl-summerworkshop2023/home'}
+  {date:'Feb 2026 · Simons Institute',title:'Learning from Heterogeneous Sources',contributors:'Co-organized with John Duchi, Virginia Smith, and Nathan Srebro.',text:'I designed and led the open-problems session. The workshop brought researchers in optimization, learning theory, and statistics together to ask which differences across data sources matter for collaborative learning and how well theory predicts what happens in practice.',href:'https://simons.berkeley.edu/workshops/learning-heterogeneous-sources'},
+  {date:'Aug 2025 · TTIC',title:'Incentives for Collaborative Learning and Data Sharing',contributors:'Co-organized with Sarah Cen, Kate Donahue, Sai Praneeth Karimireddy, Han Shao, and Xinyi Xu.',text:'My co-organizers and I proposed the workshop and built its program around a question: when is sharing data worthwhile, even for competitors? We led discussions on how buyers value data and models, what sellers should receive, and how privacy, ownership, and the law shape those exchanges.',href:'https://sites.google.com/ttic.edu/incentivesdatasharing/home'},
+  {date:'Sep 2023 · TTIC',title:'New Frontiers in Federated Learning',contributors:'Co-organized with Aadirupa Saha, Lingxiao Wang, Nathan Srebro, and Zheng Xu.',text:'I helped organize the invited talks, contributed talks, and poster session. We examined how well federated learning methods protect privacy and train efficiently in practice, how participants can share the benefits fairly, and what gives them a reason to collaborate.',href:'https://sites.google.com/view/tticfl-summerworkshop2023/home'}
 ];
 
 
@@ -261,7 +264,14 @@ const workshopEntries = [
   // hash names a page, so the browser should not also scroll to a nested anchor.
   pubIndex.id = 'publication-index';
   home.id = 'home-page';
-  const phoneLayout = window.matchMedia('(max-width:760px)');
+  // The mobile router positions the new section below the sticky navigation.
+  // Do not let native history restoration overwrite that position on Back/Forward.
+  const syncScrollRestoration = () => {
+    if ('scrollRestoration' in history) history.scrollRestoration = phoneLayout.matches ? 'manual' : 'auto';
+  };
+  syncScrollRestoration();
+  if (phoneLayout.addEventListener) phoneLayout.addEventListener('change', syncScrollRestoration);
+  else if (phoneLayout.addListener) phoneLayout.addListener(syncScrollRestoration);
   const pubFilters = pubIndex.querySelector('.pub-filter');
   const pubButtons = Array.from(pubFilters.querySelectorAll('button[data-theme]'));
   const pubGroups = Array.from(pubIndex.querySelectorAll('[data-publication-group]'));
@@ -271,7 +281,8 @@ const workshopEntries = [
     pubGroups.forEach(group=>{
       let found=0;
       group.querySelectorAll('[data-academic-paper]').forEach(p=>{
-        p.hidden=topic!=='all' && !p.dataset.researchAreas.split(' ').includes(topic);
+        // Use the chips printed on the paper, so the filter always agrees with them.
+        p.hidden=topic!=='all' && !p.querySelector('.pp-theme-name[data-theme="'+topic+'"]');
         if(!p.hidden) found++;
       });
       group.hidden=found===0; count+=found;
@@ -287,6 +298,7 @@ const workshopEntries = [
     if(!Object.hasOwn(pageTitles,page)) page='home';
     const selectedRoute=page;
     const changed=activePage!==page;
+    const initial=!activePage;
     if(page!=='home') closeNewsArchive(false);
     if(page!=='home' && !papersRequested && changed) fillSubpage(page);
     pubIndex.classList.toggle('pp-route-open',papersRequested);
@@ -302,15 +314,16 @@ const workshopEntries = [
     const phoneName=document.getElementById('phone-name');
     if(page==='home') { phoneName.setAttribute('role','heading'); phoneName.setAttribute('aria-level','1'); }
     else { phoneName.removeAttribute('role'); phoneName.removeAttribute('aria-level'); }
-    if(moveFocus || (changed && papersRequested && phoneLayout.matches)) {
+    if(moveFocus || (changed && phoneLayout.matches && (!initial || page!=='home'))) {
       const atHome=page==='home';
-      const id=papersRequested ? 'publication-index-heading' :
-        atHome ? (phoneLayout.matches ? 'phone-name' : 'name-heading') : 'main-content';
-      const target=document.getElementById(id);
+      const target=papersRequested ? document.getElementById('publication-index-heading') :
+        atHome ? document.getElementById(phoneLayout.matches ? 'phone-name' : 'name-heading') :
+        sub.querySelector('h1,h2');
+      if(!target.hasAttribute('tabindex')) target.tabIndex=-1;
       target.focus({preventScroll:true});
       // The desktop pages share a profile column; phones stack it above the content.
       if(atHome || !phoneLayout.matches) window.scrollTo({top:0,behavior:'auto'});
-      else target.scrollIntoView({block:'start',behavior:'auto'});
+      else (papersRequested ? target : document.getElementById('main-content')).scrollIntoView({block:'start',behavior:'auto'});
     }
     if(changed) animate(page==='home'?home:papersRequested?pubIndex:sub);
   }
@@ -367,7 +380,13 @@ const workshopEntries = [
     let topic = null, paperTopic = null, expanded = false;
     function paperArticle(p) {
       const entry = make('article', 'pp-paper-entry');
-      const venue = make('p', 'pp-paper-meta', p.venue || '');
+      const venue = make('p', 'pp-paper-meta');
+      // Give only the acronym visual emphasis; venue names and dates stay regular.
+      const parts = (p.venue || '').split(/(\([A-Z][A-Za-z0-9&@.-]*[A-Z][A-Za-z0-9&@.-]*\))/);
+      parts.forEach((part, i) => {
+        if (i % 2) venue.append('(', make('b', null, part.slice(1, -1)), ')');
+        else venue.append(part);
+      });
       const heading = make('h3');
       if (p.isOverview || !p.href) heading.textContent = p.title;
       else heading.append(link(p.href, p.title));
@@ -376,6 +395,11 @@ const workshopEntries = [
       if (p.authorNote) entry.append(make('p', 'pp-contribution-note', p.authorNote));
       if (p.summary) entry.append(make('p', 'pp-paper-summary', p.summary));
       if (p.award) entry.append(make('strong', 'pp-award', p.award));
+      if (p.href && !p.isOverview) {
+        const paperLink = link(p.href, 'Paper', 'pp-mobile-paper');
+        paperLink.setAttribute('aria-label', 'Paper: ' + p.title);
+        entry.append(paperLink);
+      }
       if (p.isOverview && p.href)
         entry.append(link(p.href, p.linkLabel || 'Project overview', 'pp-paper-alternate'));
       if (p.alternate && p.alternate.href)
@@ -397,7 +421,9 @@ const workshopEntries = [
     function renderPapers() {
       const fixed = paperTopic === null;
       const LIMIT = fixed ? 4 : Infinity;
-      const ids = Array.from(new Set(fixed ? data.showcase : paperTopic.papers)).filter(id => data.papers[id]);
+      // Tags decide eligibility. The per-theme list only ranks the selected papers.
+      const ids = fixed ? data.showcase : [...new Set([...paperTopic.papers, ...Object.keys(data.papers)])]
+        .filter(id => data.papers[id]?.tags.includes(paperTopic.id));
       const visible = expanded ? ids : ids.slice(0, LIMIT);
       el('list-label').textContent = 'Showing ' + visible.length + ' of ' + paperCount(ids.length) +
         (fixed ? ' across all topics.' : ' in ' + paperTopic.short + '.');

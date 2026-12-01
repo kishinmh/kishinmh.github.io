@@ -935,17 +935,16 @@ html {scrollbar-gutter:stable;}
 }
 .pp-topic-panel h3,.pp-static-topic h3 {text-align:start;}
 
-/* Scope justification to the news story. Date labels and action text retain
-   their natural spacing, while links remain in the sentence's inline flow. */
+/* Keep a common reading width for news, with natural word spacing. */
 .pp-news-list {min-inline-size:0;}
 .pp-news-item > time {text-align:start;}
 .pp-news-item > time + span {
   display:block; box-sizing:border-box; inline-size:100%; min-inline-size:0; max-inline-size:none;
-  text-align:justify; text-align-last:start; text-justify:inter-word;
-  -webkit-hyphens:auto; hyphens:auto; hyphenate-limit-chars:7 3 3;
+  text-align:left;
+  -webkit-hyphens:manual; hyphens:manual;
   overflow-wrap:break-word;
 }
-/* A phone has too little space for a date column beside justified text. */
+/* Place the date above the story on phones. */
 @media(max-width:600px) {
   .pp-news-list .pp-news-item {display:block;}
   .pp-news-list .pp-news-item > time {margin:0 0 3px; padding-top:0;}
@@ -982,4 +981,32 @@ html {scrollbar-gutter:stable;}
 }
 @media print, (forced-colors:active) {
   .pp-paper-tags .pp-theme-name {color:CanvasText!important;background:Canvas!important;box-shadow:none;border:1px solid currentColor;}
+}
+
+/* Phones have no hover cue for linked paper titles. */
+.pp-mobile-paper {display:none;}
+@media screen and (max-width:760px) {
+  #paper-list .pp-mobile-paper,
+  .pp-selected .pp-mobile-paper,
+  #all-paper-groups .pp-mobile-paper {
+    display:inline-flex;align-items:center;min-height:32px;margin:2px 0 0;
+    font:400 15px/1.4 var(--body);color:var(--accent);
+    text-decoration:underline;text-underline-offset:3px;
+  }
+  #paper-list .pp-mobile-paper + .pp-paper-alternate,
+  .pp-selected .pp-mobile-paper + .pp-paper-alternate,
+  #all-paper-groups .pp-mobile-paper + .pp-paper-alternate {
+    display:inline-flex;align-items:center;min-height:32px;margin:2px 0 0 14px;
+  }
+}
+
+/* On phones, lead with the current appointment; the same More control opens all five. */
+@media(max-width:760px) {
+  #show-earlier-career:not(:checked) ~ .pp-career-timeline > :not(.pp-current-entry),
+  #show-earlier-career:not(:checked) ~ .pp-career-timeline > .pp-current-entry::before {display:none;}
+  #show-earlier-career:not(:checked) ~ .pp-career-timeline > .pp-current-entry {padding-bottom:0;}
+  .pp-margin .pp-profile-secondary {display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px;}
+  .pp-profile-secondary .pp-history {display:contents;}
+  .pp-profile-secondary .pp-career-timeline {flex:0 0 100%;}
+  body[data-navigation="top"] .pp-profile-secondary .pp-profile-tools {margin:0;}
 }
